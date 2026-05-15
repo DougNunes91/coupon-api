@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.douglas.couponapi.application.CouponServiceTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.994 s -- in com.douglas.couponapi.application.CouponServiceTest

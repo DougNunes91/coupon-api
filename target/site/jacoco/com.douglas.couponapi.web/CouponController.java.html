@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CouponController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">coupon-api</a> &gt; <a href="index.source.html" class="el_package">com.douglas.couponapi.web</a> &gt; <span class="el_source">CouponController.java</span></div><h1>CouponController.java</h1><pre class="source lang-java linenums">package com.douglas.couponapi.web;
+
+import com.douglas.couponapi.application.CouponService;
+import com.douglas.couponapi.domain.Coupon;
+import com.douglas.couponapi.web.dto.CouponResponse;
+import com.douglas.couponapi.web.dto.CreateCouponRequest;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+
+import java.net.URI;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping(&quot;/coupon&quot;)
+@Tag(name = &quot;Coupon&quot;, description = &quot;Coupon management endpoints&quot;)
+public class CouponController {
+
+    private final CouponService service;
+
+<span class="fc" id="L33">    public CouponController(CouponService service) {</span>
+<span class="fc" id="L34">        this.service = service;</span>
+<span class="fc" id="L35">    }</span>
+
+    @PostMapping
+    @Operation(summary = &quot;Create a new coupon&quot;)
+    public ResponseEntity&lt;CouponResponse&gt; create(@Valid @RequestBody CreateCouponRequest request) {
+<span class="fc" id="L40">        Coupon created = service.create(</span>
+<span class="fc" id="L41">                request.code(),</span>
+<span class="fc" id="L42">                request.description(),</span>
+<span class="fc" id="L43">                request.discountValue(),</span>
+<span class="fc" id="L44">                request.expirationDate(),</span>
+<span class="fc" id="L45">                request.publishedOrFalse());</span>
+
+<span class="fc" id="L47">        URI location = ServletUriComponentsBuilder.fromCurrentRequest()</span>
+<span class="fc" id="L48">                .path(&quot;/{id}&quot;)</span>
+<span class="fc" id="L49">                .buildAndExpand(created.getId())</span>
+<span class="fc" id="L50">                .toUri();</span>
+
+<span class="fc" id="L52">        return ResponseEntity.created(location).body(CouponResponse.from(created));</span>
+    }
+
+    @GetMapping
+    @Operation(summary = &quot;List all active (non-deleted) coupons&quot;)
+    public List&lt;CouponResponse&gt; list() {
+<span class="fc" id="L58">        return service.listActive().stream().map(CouponResponse::from).toList();</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    @Operation(summary = &quot;Get a coupon by id (active only)&quot;)
+    public CouponResponse getById(@PathVariable UUID id) {
+<span class="fc" id="L64">        return CouponResponse.from(service.findById(id));</span>
+    }
+
+    @DeleteMapping(&quot;/{id}&quot;)
+    @Operation(summary = &quot;Soft-delete a coupon by id&quot;)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID id) {
+<span class="fc" id="L71">        service.delete(id);</span>
+<span class="fc" id="L72">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

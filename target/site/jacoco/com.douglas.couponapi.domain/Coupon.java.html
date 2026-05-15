@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Coupon.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">coupon-api</a> &gt; <a href="index.source.html" class="el_package">com.douglas.couponapi.domain</a> &gt; <span class="el_source">Coupon.java</span></div><h1>Coupon.java</h1><pre class="source lang-java linenums">package com.douglas.couponapi.domain;
+
+import com.douglas.couponapi.domain.exception.CouponAlreadyDeletedException;
+import com.douglas.couponapi.domain.exception.InvalidCouponException;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Objects;
+import java.util.UUID;
+
+@Entity
+@Table(name = &quot;coupons&quot;)
+public class Coupon {
+
+    public static final int CODE_LENGTH = 6;
+<span class="fc" id="L23">    public static final BigDecimal MIN_DISCOUNT_VALUE = new BigDecimal(&quot;0.5&quot;);</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(nullable = false, length = CODE_LENGTH, unique = true)
+    private String code;
+
+    @Column(nullable = false)
+    private String description;
+
+    @Column(name = &quot;discount_value&quot;, nullable = false, precision = 19, scale = 2)
+    private BigDecimal discountValue;
+
+    @Column(name = &quot;expiration_date&quot;, nullable = false)
+    private LocalDate expirationDate;
+
+    @Column(nullable = false)
+    private boolean published;
+
+    @Column(name = &quot;created_at&quot;, nullable = false)
+    private Instant createdAt;
+
+    @Column(name = &quot;deleted_at&quot;)
+    private Instant deletedAt;
+
+<span class="fc" id="L50">    protected Coupon() {</span>
+<span class="fc" id="L51">    }</span>
+
+    public static Coupon create(
+            String rawCode,
+            String description,
+            BigDecimal discountValue,
+            LocalDate expirationDate,
+            boolean published) {
+<span class="fc" id="L59">        return create(rawCode, description, discountValue, expirationDate, published, LocalDate.now());</span>
+    }
+
+    static Coupon create(
+            String rawCode,
+            String description,
+            BigDecimal discountValue,
+            LocalDate expirationDate,
+            boolean published,
+            LocalDate today) {
+
+<span class="fc" id="L70">        requireNonBlank(rawCode, &quot;code is required&quot;);</span>
+<span class="fc" id="L71">        requireNonBlank(description, &quot;description is required&quot;);</span>
+<span class="fc" id="L72">        Objects.requireNonNull(discountValue, &quot;discountValue is required&quot;);</span>
+<span class="fc" id="L73">        Objects.requireNonNull(expirationDate, &quot;expirationDate is required&quot;);</span>
+
+<span class="fc" id="L75">        String normalizedCode = normalizeCode(rawCode);</span>
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (normalizedCode.length() != CODE_LENGTH) {</span>
+<span class="fc" id="L77">            throw new InvalidCouponException(</span>
+                    &quot;code must contain exactly &quot; + CODE_LENGTH
+                            + &quot; alphanumeric characters after removing special characters&quot;);
+        }
+
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        if (discountValue.compareTo(MIN_DISCOUNT_VALUE) &lt; 0) {</span>
+<span class="fc" id="L83">            throw new InvalidCouponException(</span>
+                    &quot;discountValue must be at least &quot; + MIN_DISCOUNT_VALUE);
+        }
+
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (expirationDate.isBefore(today)) {</span>
+<span class="fc" id="L88">            throw new InvalidCouponException(&quot;expirationDate cannot be in the past&quot;);</span>
+        }
+
+<span class="fc" id="L91">        Coupon coupon = new Coupon();</span>
+<span class="fc" id="L92">        coupon.code = normalizedCode;</span>
+<span class="fc" id="L93">        coupon.description = description;</span>
+<span class="fc" id="L94">        coupon.discountValue = discountValue;</span>
+<span class="fc" id="L95">        coupon.expirationDate = expirationDate;</span>
+<span class="fc" id="L96">        coupon.published = published;</span>
+<span class="fc" id="L97">        coupon.createdAt = Instant.now();</span>
+<span class="fc" id="L98">        return coupon;</span>
+    }
+
+    public void delete() {
+<span class="fc bfc" id="L102" title="All 2 branches covered.">        if (isDeleted()) {</span>
+<span class="fc" id="L103">            throw new CouponAlreadyDeletedException(id);</span>
+        }
+<span class="fc" id="L105">        this.deletedAt = Instant.now();</span>
+<span class="fc" id="L106">    }</span>
+
+    private static String normalizeCode(String raw) {
+<span class="fc" id="L109">        return raw.replaceAll(&quot;[^A-Za-z0-9]&quot;, &quot;&quot;);</span>
+    }
+
+    private static void requireNonBlank(String value, String message) {
+<span class="pc bpc" id="L113" title="1 of 4 branches missed.">        if (value == null || value.isBlank()) {</span>
+<span class="fc" id="L114">            throw new InvalidCouponException(message);</span>
+        }
+<span class="fc" id="L116">    }</span>
+
+    public boolean isDeleted() {
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        return deletedAt != null;</span>
+    }
+
+    public UUID getId() {
+<span class="fc" id="L123">        return id;</span>
+    }
+
+    public String getCode() {
+<span class="fc" id="L127">        return code;</span>
+    }
+
+    public String getDescription() {
+<span class="fc" id="L131">        return description;</span>
+    }
+
+    public BigDecimal getDiscountValue() {
+<span class="fc" id="L135">        return discountValue;</span>
+    }
+
+    public LocalDate getExpirationDate() {
+<span class="fc" id="L139">        return expirationDate;</span>
+    }
+
+    public boolean isPublished() {
+<span class="fc" id="L143">        return published;</span>
+    }
+
+    public Instant getCreatedAt() {
+<span class="fc" id="L147">        return createdAt;</span>
+    }
+
+    public Instant getDeletedAt() {
+<span class="fc" id="L151">        return deletedAt;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

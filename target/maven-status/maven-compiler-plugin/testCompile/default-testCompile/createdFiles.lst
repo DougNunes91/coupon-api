@@ -1,0 +1,4 @@
+com\douglas\couponapi\CouponApiApplicationTests.class
+com\douglas\couponapi\application\CouponServiceTest.class
+com\douglas\couponapi\domain\CouponTest.class
+com\douglas\couponapi\web\CouponControllerIntegrationTest.class

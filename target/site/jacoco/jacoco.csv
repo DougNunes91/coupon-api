@@ -1,0 +1,12 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+coupon-api,com.douglas.couponapi.domain.exception,CouponAlreadyDeletedException,0,6,0,0,0,2,0,1,0,1
+coupon-api,com.douglas.couponapi.domain.exception,DomainException,0,4,0,0,0,2,0,1,0,1
+coupon-api,com.douglas.couponapi.domain.exception,InvalidCouponException,0,4,0,0,0,2,0,1,0,1
+coupon-api,com.douglas.couponapi.domain.exception,CouponNotFoundException,0,6,0,0,0,2,0,1,0,1
+coupon-api,com.douglas.couponapi.web,ErrorResponse,0,36,0,0,0,3,0,3,0,3
+coupon-api,com.douglas.couponapi.web,ApiExceptionHandler,0,69,0,0,0,16,0,6,0,6
+coupon-api,com.douglas.couponapi.web,CouponController,0,58,0,0,0,18,0,5,0,5
+coupon-api,com.douglas.couponapi.application,CouponService,0,59,0,0,0,13,0,7,0,7
+coupon-api,com.douglas.couponapi.domain,Coupon,0,147,1,13,0,40,1,22,0,16
+coupon-api,com.douglas.couponapi.web.dto,CouponResponse,0,47,0,0,0,10,0,2,0,2
+coupon-api,com.douglas.couponapi.web.dto,CreateCouponRequest,0,23,0,0,0,2,0,2,0,2

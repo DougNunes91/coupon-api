@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CreateCouponRequest.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">coupon-api</a> &gt; <a href="index.source.html" class="el_package">com.douglas.couponapi.web.dto</a> &gt; <span class="el_source">CreateCouponRequest.java</span></div><h1>CreateCouponRequest.java</h1><pre class="source lang-java linenums">package com.douglas.couponapi.web.dto;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+@Schema(description = &quot;Request payload to create a coupon&quot;)
+<span class="fc" id="L11">public record CreateCouponRequest(</span>
+        @NotBlank
+        @Schema(example = &quot;ABC123&quot;, description = &quot;Alphanumeric code; special characters are stripped before persisting&quot;)
+        String code,
+
+        @NotBlank
+        @Schema(example = &quot;Black Friday 10% off&quot;)
+        String description,
+
+        @NotNull
+        @Schema(example = &quot;10.50&quot;, description = &quot;Discount value, minimum 0.5&quot;)
+        BigDecimal discountValue,
+
+        @NotNull
+        @Schema(example = &quot;2026-12-31&quot;, description = &quot;Expiration date; must not be in the past&quot;)
+        LocalDate expirationDate,
+
+        @Schema(example = &quot;true&quot;, description = &quot;Whether the coupon is already published&quot;)
+        Boolean published
+) {
+    public boolean publishedOrFalse() {
+<span class="fc" id="L32">        return Boolean.TRUE.equals(published);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

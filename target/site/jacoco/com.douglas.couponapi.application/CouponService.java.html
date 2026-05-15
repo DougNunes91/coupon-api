@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pt"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CouponService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">coupon-api</a> &gt; <a href="index.source.html" class="el_package">com.douglas.couponapi.application</a> &gt; <span class="el_source">CouponService.java</span></div><h1>CouponService.java</h1><pre class="source lang-java linenums">package com.douglas.couponapi.application;
+
+import com.douglas.couponapi.domain.Coupon;
+import com.douglas.couponapi.domain.exception.CouponNotFoundException;
+import com.douglas.couponapi.infrastructure.persistence.CouponRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class CouponService {
+
+    private final CouponRepository repository;
+
+<span class="fc" id="L19">    public CouponService(CouponRepository repository) {</span>
+<span class="fc" id="L20">        this.repository = repository;</span>
+<span class="fc" id="L21">    }</span>
+
+    @Transactional
+    public Coupon create(
+            String code,
+            String description,
+            BigDecimal discountValue,
+            LocalDate expirationDate,
+            boolean published) {
+<span class="fc" id="L30">        Coupon coupon = Coupon.create(code, description, discountValue, expirationDate, published);</span>
+<span class="fc" id="L31">        return repository.save(coupon);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Coupon&gt; listActive() {
+<span class="fc" id="L36">        return repository.findAllActive();</span>
+    }
+
+    @Transactional(readOnly = true)
+    public Coupon findById(UUID id) {
+<span class="fc" id="L41">        return repository.findActiveById(id)</span>
+<span class="fc" id="L42">                .orElseThrow(() -&gt; new CouponNotFoundException(id));</span>
+    }
+
+    @Transactional
+    public void delete(UUID id) {
+<span class="fc" id="L47">        Coupon coupon = repository.findById(id)</span>
+<span class="fc" id="L48">                .orElseThrow(() -&gt; new CouponNotFoundException(id));</span>
+<span class="fc" id="L49">        coupon.delete();</span>
+<span class="fc" id="L50">        repository.save(coupon);</span>
+<span class="fc" id="L51">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
